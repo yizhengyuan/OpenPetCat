@@ -1,0 +1,62 @@
+@import "tailwindcss";
+
+:root {
+  --bg-page: #fbf6ef;
+  --bg-card: #fffdf9;
+  --bg-glass: rgba(255, 250, 243, 0.86);
+  --bg-glass-hover: rgba(255, 246, 235, 0.96);
+  --border-soft: rgba(124, 88, 60, 0.16);
+  --text-main: #2f231b;
+  --text-muted: #7a6555;
+  --accent: #a64a32;
+  --accent-soft: #f3dfd5;
+  --shadow-stage: 0 22px 54px rgba(72, 46, 26, 0.12);
+}
+
+[data-theme="moon"] {
+  --bg-page: #171923;
+  --bg-card: #212432;
+  --bg-glass: rgba(31, 35, 49, 0.84);
+  --bg-glass-hover: rgba(42, 47, 66, 0.94);
+  --border-soft: rgba(190, 206, 244, 0.14);
+  --text-main: #f3efe8;
+  --text-muted: #a6aebf;
+  --accent: #e09a63;
+  --accent-soft: rgba(224, 154, 99, 0.2);
+  --shadow-stage: 0 24px 60px rgba(4, 6, 14, 0.55);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  background-color: var(--bg-page);
+  color: var(--text-main);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", sans-serif;
+  transition: background-color 0.35s ease, color 0.35s ease;
+  -webkit-font-smoothing: antialiased;
+}
+
+.glass-pill {
+  background: var(--bg-glass);
+  border: 1px solid var(--border-soft);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.stage-canvas {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.stage-canvas.hide-cursor {
+  cursor: none;
+}
+
+/* Range slider cozy styling */
+input[type="range"].cat-slider {
+  accent-color: var(--accent);
+}
