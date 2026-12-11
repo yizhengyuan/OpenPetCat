@@ -22,7 +22,7 @@ void main() {
 `;
 
 const FRAGMENT_SHADER_SRC = `
-precision highp float;
+precision mediump float;
 
 varying vec2 v_uv;
 varying vec2 v_light;
@@ -135,16 +135,27 @@ export class FurSurface {
 
     if (gl) {
       this.gl = gl;
-      this.initGL();
-      canvas.addEventListener("webglcontextlost", (ev) => {
-        ev.preventDefault();
-        this.lost = true;
-      });
-      canvas.addEventListener("webglcontextrestored", () => {
-        this.lost = false;
+      try {
         this.initGL();
-        if (this.img) this.uploadTextures();
-      });
+        canvas.addEventListener("webglcontextlost", (ev) => {
+          ev.preventDefault();
+          this.lost = true;
+        });
+        canvas.addEventListener("webglcontextrestored", () => {
+          this.lost = false;
+          try {
+            this.initGL();
+            if (this.img) this.uploadTextures();
+          } catch {
+            this.gl = null;
+            this.ctx2d = canvas.getContext("2d");
+          }
+        });
+      } catch {
+        // Fallback cleanly to Canvas 2D if a mobile GPU rejects shader/context setup
+        this.gl = null;
+        this.ctx2d = canvas.getContext("2d");
+      }
     } else {
       this.ctx2d = canvas.getContext("2d");
     }

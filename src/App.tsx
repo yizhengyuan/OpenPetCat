@@ -356,7 +356,7 @@ export function App() {
       <main className="flex-1 w-full max-w-[1260px] mx-auto px-4 flex flex-col justify-center">
         <div
           ref={stageShellRef}
-          className="relative w-full aspect-[16/10] max-h-[72vh] rounded-[28px] overflow-hidden"
+          className="relative w-full aspect-[4/3] sm:aspect-[16/10] max-h-[72vh] rounded-[24px] sm:rounded-[28px] overflow-hidden"
           style={{
             boxShadow: "var(--shadow-stage)",
             border: "1px solid var(--border-soft)",
