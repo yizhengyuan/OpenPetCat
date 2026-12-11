@@ -268,17 +268,20 @@ def process_cat(cat_id: str, src_path: Path):
     out_dir = ROOT / "public" / "assets" / "cats" / cat_id
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    Image.fromarray(body_arr).save(out_dir / "body.webp", format="WEBP", quality=94, method=6)
-    Image.fromarray(tail_crop).save(out_dir / "tail.webp", format="WEBP", quality=94, method=6)
+    Image.fromarray(body_arr).resize((1200, 675), Image.Resampling.LANCZOS).save(out_dir / "body.avif", format="AVIF", quality=64, speed=4)
+    t_img = Image.fromarray(tail_crop)
+    if t_img.width > 420:
+        t_img = t_img.resize((420, int(round(t_img.height * 420 / t_img.width))), Image.Resampling.LANCZOS)
+    t_img.save(out_dir / "tail.avif", format="AVIF", quality=62, speed=4)
 
     # Create clean square swatch centered on the head/shoulders (warm ivory backdrop)
     sq = int(body_span_x * 0.34)
     sx0 = max(0, int(head_u * cw - sq * 0.48))
     sy0 = max(0, int(head_v * ch - sq * 0.50))
-    swatch_crop = Image.fromarray(body_arr).crop((sx0, sy0, sx0 + sq, sy0 + sq)).resize((160, 160), Image.Resampling.LANCZOS)
-    bg = Image.new("RGBA", (160, 160), (247, 240, 230, 255))
+    swatch_crop = Image.fromarray(body_arr).crop((sx0, sy0, sx0 + sq, sy0 + sq)).resize((128, 128), Image.Resampling.LANCZOS)
+    bg = Image.new("RGBA", (128, 128), (247, 240, 230, 255))
     bg.alpha_composite(swatch_crop)
-    bg.convert("RGB").save(out_dir / "swatch.webp", format="WEBP", quality=88, method=6)
+    bg.convert("RGB").save(out_dir / "swatch.avif", format="AVIF", quality=58, speed=4)
 
     rig = {
         "canvasWidth": cw,
@@ -317,13 +320,13 @@ def process_hands():
         matted_png = RAW_TMP / f"{hid}_matted.png"
         img = run_matte(src, matted_png)
         raw_src = Image.open(src).convert("RGB")
-        target_w = 640
+        target_w = 520
         target_h = int(round(img.height * target_w / img.width))
         img = img.resize((target_w, target_h), Image.Resampling.LANCZOS)
         raw_src = raw_src.resize((target_w, target_h), Image.Resampling.LANCZOS)
         arr = decontaminate_edges(np.array(raw_src, dtype=np.uint8), np.array(img, dtype=np.uint8)[:, :, 3])
-        Image.fromarray(arr).save(out_dir / f"{hid}.webp", format="WEBP", quality=92, method=6)
-        print(f"  Saved {out_dir / (hid + '.webp')} ({target_w}x{target_h})")
+        Image.fromarray(arr).save(out_dir / f"{hid}.avif", format="AVIF", quality=62, speed=4)
+        print(f"  Saved {out_dir / (hid + '.avif')} ({target_w}x{target_h})")
 
 
 def process_rooms():
@@ -331,10 +334,10 @@ def process_rooms():
     out_dir.mkdir(parents=True, exist_ok=True)
     for rid, src in ROOMS:
         print(f"\n=== Processing room: {rid} ===")
-        img = Image.open(src).convert("RGB")
-        img = img.resize((1600, 900), Image.Resampling.LANCZOS)
-        img.save(out_dir / f"{rid}.webp", format="WEBP", quality=86, method=6)
-        print(f"  Saved {out_dir / (rid + '.webp')}")
+        img = Image.open(src).convert("RGB").resize((1120, 630), Image.Resampling.LANCZOS)
+        img = img.filter(ImageFilter.GaussianBlur(radius=0.35))
+        img.save(out_dir / f"{rid}.avif", format="AVIF", quality=46, speed=4)
+        print(f"  Saved {out_dir / (rid + '.avif')}")
 
 
 def main():

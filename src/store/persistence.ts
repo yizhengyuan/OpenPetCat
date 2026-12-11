@@ -30,12 +30,12 @@ const PREFS_KEY = "openpetcat.prefs.v1";
 
 export const HAND_STYLE_URLS: Record<HandStyleId, { open: string; grip: string }> = {
   slim: {
-    open: "./assets/hands/hand-open.webp?v=3",
-    grip: "./assets/hands/hand-grip.webp?v=3",
+    open: "./assets/hands/hand-open.avif",
+    grip: "./assets/hands/hand-grip.avif",
   },
   woman: {
-    open: "./assets/hands/hand-woman-open.webp?v=2",
-    grip: "./assets/hands/hand-woman-grip.webp?v=2",
+    open: "./assets/hands/hand-woman-open.avif",
+    grip: "./assets/hands/hand-woman-grip.avif",
   },
 };
 

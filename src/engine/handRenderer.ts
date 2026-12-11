@@ -22,7 +22,7 @@ export interface HandDrawOptions {
  * CSS filter grading and soft contact shadow), plus the Feather Wand & Laser Pointer visuals.
  */
 export class HandRenderer {
-  private styleCache = new Map<string, { open: HTMLImageElement; grip: HTMLImageElement }>();
+  private styleCache = new Map<string, { open: HTMLImageElement; grip: HTMLImageElement | null }>();
   private openImg: HTMLImageElement | null = null;
   private gripImg: HTMLImageElement | null = null;
   private currentKey = "";
@@ -35,6 +35,21 @@ export class HandRenderer {
   private featherVY = 0;
   private featherInit = false;
 
+  private fetchImg(url: string): Promise<HTMLImageElement> {
+    return new Promise<HTMLImageElement>((resolve, reject) => {
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.decoding = "async";
+      img.onload = () => resolve(img);
+      img.onerror = reject;
+      img.src = url;
+    });
+  }
+
+  /**
+   * Loads open hand immediately so the cursor renders ASAP; loads grip pose lazily
+   * right after so it never competes with first-paint cat/room bandwidth.
+   */
   async load(openUrl: string, gripUrl: string, styleKey: HandStyleId | string = openUrl) {
     const cached = this.styleCache.get(styleKey);
     if (cached) {
@@ -42,24 +57,42 @@ export class HandRenderer {
       this.gripImg = cached.grip;
       this.currentKey = styleKey;
       this.ready = true;
+      if (!cached.grip) {
+        void this.fetchImg(gripUrl).then((g) => {
+          cached.grip = g;
+          if (this.currentKey === styleKey) this.gripImg = g;
+        }).catch(() => {});
+      }
       return;
     }
-    const loadImg = (url: string) =>
-      new Promise<HTMLImageElement>((resolve, reject) => {
-        const img = new Image();
-        img.crossOrigin = "anonymous";
-        img.onload = () => resolve(img);
-        img.onerror = reject;
-        img.src = url;
-      });
+
     this.currentKey = styleKey;
-    const [o, g] = await Promise.all([loadImg(openUrl), loadImg(gripUrl)]);
-    this.styleCache.set(styleKey, { open: o, grip: g });
+    const o = await this.fetchImg(openUrl);
+    const entry: { open: HTMLImageElement; grip: HTMLImageElement | null } = { open: o, grip: null };
+    this.styleCache.set(styleKey, entry);
     if (this.currentKey === styleKey) {
       this.openImg = o;
-      this.gripImg = g;
+      this.gripImg = null;
       this.ready = true;
     }
+
+    // Load cupped grip sprite right after without blocking initial paint
+    void this.fetchImg(gripUrl).then((g) => {
+      entry.grip = g;
+      if (this.currentKey === styleKey) this.gripImg = g;
+    }).catch(() => {});
+  }
+
+  /** Silently warms up another hand style in browser cache during idle time */
+  prefetch(openUrl: string, gripUrl: string, styleKey: HandStyleId) {
+    if (this.styleCache.has(styleKey)) return;
+    void Promise.all([this.fetchImg(openUrl), this.fetchImg(gripUrl)])
+      .then(([open, grip]) => {
+        if (!this.styleCache.has(styleKey)) {
+          this.styleCache.set(styleKey, { open, grip });
+        }
+      })
+      .catch(() => {});
   }
 
   stepToys(dt: number, pointerX: number, pointerY: number) {

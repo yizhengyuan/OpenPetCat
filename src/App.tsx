@@ -23,6 +23,10 @@ import { JournalModal } from "./components/JournalModal";
 import { RoomPickerModal } from "./components/RoomPickerModal";
 import { PostcardModal } from "./components/PostcardModal";
 
+// 761-byte blurred sunlit cushion placeholder for instant 0ms visual feedback
+const STAGE_LQIP =
+  "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA4KCw0LCQ4NDA0QDw4RFiQXFhQUFiwgIRokNC43NjMuMjI6QVNGOj1OPjIySGJJTlZYXV5dOEVmbWVabFNbXVn/2wBDAQ8QEBYTFioXFypZOzI7WVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVn/wAARCAAXACgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDXEltqF88u0kKOhq4BEo27RtrmdAumzI0n8XWt3zFxkHKmuffU2emgtza2zIfkANY89pEn3o+K1Adzg9UFLJGs0YDd+lGgXZzU8EOPuCirF9A0WeMiiqshFHR5MB61I7sodpzt70UVMdhy3NBZxtDD7uOlJ53l4I+7jpRRQAkxSWLkZBooopiP/9k=";
+
 export function App() {
   const [prefs, setPrefs] = useState<SavedPrefs>(() => loadPrefs());
   const [stats, setStats] = useState<JournalStats>(() => loadStats());
@@ -226,13 +230,22 @@ export function App() {
 
     const handUrls = HAND_STYLE_URLS[prefs.appearance.handStyle] ?? HAND_STYLE_URLS.slim;
     engine.setAppearance(prefs.appearance);
-    void engine.init(
-      initCat,
-      initRoomUrl,
-      handUrls.open,
-      handUrls.grip,
-      prefs.appearance.handStyle
-    );
+    void engine
+      .init(initCat, initRoomUrl, handUrls.open, handUrls.grip, prefs.appearance.handStyle)
+      .then(() => {
+        // Quietly warm up remaining cats & alternate hand in background for 0ms instant switching
+        const altStyle = prefs.appearance.handStyle === "woman" ? "slim" : "woman";
+        const schedule =
+          typeof window !== "undefined" && "requestIdleCallback" in window
+            ? (cb: () => void) =>
+                (window as unknown as { requestIdleCallback: (fn: () => void, o?: { timeout: number }) => number }).requestIdleCallback(cb, { timeout: 1500 })
+            : (cb: () => void) => window.setTimeout(cb, 650);
+        schedule(() => {
+          engine.prefetchSecondary(CAT_PACKS, [
+            { style: altStyle, ...HAND_STYLE_URLS[altStyle] },
+          ]);
+        });
+      });
 
     return () => {
       engine.dispose();
@@ -352,7 +365,10 @@ export function App() {
           style={{
             boxShadow: "var(--shadow-stage)",
             border: "1px solid var(--border-soft)",
-            background: "var(--bg-card)",
+            backgroundColor: "var(--bg-card)",
+            backgroundImage: `url("${STAGE_LQIP}")`,
+            backgroundSize: "cover",
+            backgroundPosition: "center",
           }}
         >
           <canvas

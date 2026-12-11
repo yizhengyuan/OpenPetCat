@@ -59,6 +59,8 @@ export class CatStageEngine {
   private disposed = false;
   private lastFrameMs = 0;
   private time = 0;
+  private catFade = 0;
+  private pendingCatId: string | null = null;
   private stageW = 960;
   private stageH = 600;
   private dpr = 1;
@@ -120,13 +122,26 @@ export class CatStageEngine {
 
   async init(cat: CatPack, roomUrl: string, handOpenUrl: string, handGripUrl: string, handStyle: HandStyleId = "slim") {
     this.updateCanvasSize();
-    await Promise.all([
-      this.handRenderer.load(handOpenUrl, handGripUrl, handStyle),
-      this.setRoomUrl(roomUrl),
-      this.setCat(cat),
-    ]);
-    if (this.disposed) return;
+    // Start rendering immediately so room & cat appear progressively as soon as each asset lands
     this.startLoop();
+    await Promise.all([
+      this.setRoomUrl(roomUrl).catch(() => {}),
+      this.setCat(cat).catch(() => {}),
+      this.handRenderer.load(handOpenUrl, handGripUrl, handStyle).catch(() => {}),
+    ]);
+  }
+
+  /** Warm up secondary cats & alternate hand sprites quietly in the background after first paint */
+  prefetchSecondary(cats: CatPack[], altHands: Array<{ style: HandStyleId; open: string; grip: string }>) {
+    if (this.disposed) return;
+    for (const h of altHands) {
+      this.handRenderer.prefetch(h.open, h.grip, h.style);
+    }
+    for (const c of cats) {
+      if (c.id === this.cat?.id) continue;
+      void this.loadImage(c.bodyUrl).catch(() => {});
+      void this.loadImage(c.tailUrl).catch(() => {});
+    }
   }
 
   async setHandSprites(openUrl: string, gripUrl: string, styleKey: HandStyleId) {
@@ -143,6 +158,7 @@ export class CatStageEngine {
     return new Promise((resolve, reject) => {
       const img = new Image();
       img.crossOrigin = "anonymous";
+      img.decoding = "async";
       img.onload = () => {
         this.imageCache.set(url, img);
         resolve(img);
@@ -153,17 +169,20 @@ export class CatStageEngine {
   }
 
   async setCat(cat: CatPack) {
+    this.pendingCatId = cat.id;
     const [body, tail] = await Promise.all([
       this.loadImage(cat.bodyUrl),
       this.loadImage(cat.tailUrl),
     ]);
-    if (this.disposed) return;
+    if (this.disposed || this.pendingCatId !== cat.id) return;
+    const firstLoad = !this.cat;
     this.cat = cat;
     this.catImages = { body, tail };
     this.outline = new CoatOutline(body, cat.rig);
     this.furSurface.setImage(body, cat.coat === "long");
     this.bodyPhysics.setCat(cat);
     this.tailPhysics.setRig(cat.rig);
+    this.catFade = firstLoad ? 0 : 0.35;
     this.happiness = Math.max(18, this.happiness * 0.6);
     this.combo = 0;
     this.buttPatBurst = 0;
@@ -460,6 +479,9 @@ export class CatStageEngine {
 
   private update(dt: number) {
     this.time += dt;
+    if (this.catImages && this.catFade < 1) {
+      this.catFade = Math.min(1, this.catFade + dt * 5.2);
+    }
     this.idleSeconds += dt;
     this.patImpact = Math.max(0, this.patImpact - dt * 5.5);
     this.tailProtestTimer = Math.max(0, this.tailProtestTimer - dt);
@@ -784,14 +806,14 @@ export class CatStageEngine {
 
       // Pass A: soft plush contact occlusion right beneath belly, paws, and tail
       ctx.save();
-      ctx.globalAlpha = this.appearance.moonlit ? 0.42 : 0.24;
+      ctx.globalAlpha = (this.appearance.moonlit ? 0.42 : 0.24) * this.catFade;
       ctx.filter = "blur(9px)";
       ctx.drawImage(this.shadowCanvas, 3, 6, this.stageW, this.stageH);
       ctx.restore();
 
       // Pass B: wider soft daylight cushion shadow offset diagonally away from top-left sun
       ctx.save();
-      ctx.globalAlpha = this.appearance.moonlit ? 0.28 : 0.18;
+      ctx.globalAlpha = (this.appearance.moonlit ? 0.28 : 0.18) * this.catFade;
       ctx.filter = "blur(22px)";
       ctx.drawImage(this.shadowCanvas, 10, 16, this.stageW, this.stageH);
       ctx.restore();
@@ -800,6 +822,7 @@ export class CatStageEngine {
     // 3. Articulated Tail (drawn behind rump edge for seamless join)
     if (this.cat && this.catImages?.tail) {
       ctx.save();
+      ctx.globalAlpha = this.catFade;
       if (this.appearance.moonlit) {
         ctx.filter = "brightness(0.76) saturate(0.74) hue-rotate(10deg)";
       }
@@ -810,6 +833,7 @@ export class CatStageEngine {
     // 4. Composite WebGL Real-Time Fur-Flow & Soft-Body Deformed Cat Body
     if (this.cat && this.catImages?.body) {
       ctx.save();
+      ctx.globalAlpha = this.catFade;
       if (this.appearance.moonlit) {
         ctx.filter = "brightness(0.78) saturate(0.76)";
       }
