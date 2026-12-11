@@ -412,9 +412,9 @@ export function App() {
                 </div>
               </div>
 
-              {/* First-visit petting tips pill */}
+              {/* First-visit desktop petting tips pill (hidden on compact mobile to keep cat unobstructed) */}
               {showGuide && (
-                <div className="glass-pill pointer-events-auto rounded-xl px-3 py-1.5 flex items-center gap-2 text-xs max-w-md shadow-xs">
+                <div className="glass-pill pointer-events-auto hidden sm:flex rounded-xl px-3 py-1.5 items-center gap-2 text-xs max-w-md shadow-xs">
                   <PawPrint className="w-3.5 h-3.5 shrink-0" style={{ color: "var(--accent)" }} />
                   <span style={{ color: "var(--text-main)" }}>{t.guideHint}</span>
                   <button

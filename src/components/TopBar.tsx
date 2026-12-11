@@ -27,17 +27,17 @@ export function TopBar({
   const t = MESSAGES[locale];
 
   return (
-    <header className="w-full max-w-[1260px] mx-auto px-4 pt-3 pb-2 flex items-center justify-between gap-3">
-      <div className="flex items-center gap-2.5">
+    <header className="w-full max-w-[1260px] mx-auto px-3 sm:px-4 pt-3 pb-2 flex items-center justify-between gap-2">
+      <div className="flex items-center gap-2 min-w-0">
         <div
-          className="w-9 h-9 rounded-xl flex items-center justify-center shadow-sm shrink-0"
+          className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center shadow-sm shrink-0"
           style={{ background: "var(--accent)" }}
         >
-          <img src="./favicon.svg" alt="" className="w-7 h-7" />
+          <img src="./favicon.svg" alt="" className="w-6 h-6 sm:w-7 sm:h-7" />
         </div>
-        <div className="leading-tight">
+        <div className="leading-tight min-w-0">
           <div className="flex items-center gap-2">
-            <h1 className="text-[17px] font-bold tracking-tight">{t.brand}</h1>
+            <h1 className="text-[15px] sm:text-[17px] font-bold tracking-tight truncate">{t.brand}</h1>
             <a
               href="https://github.com/yizhengyuan/OpenPetCat"
               target="_blank"
@@ -55,15 +55,15 @@ export function TopBar({
         </div>
       </div>
 
-      <div className="flex items-center gap-1.5 sm:gap-2">
+      <div className="flex items-center gap-1 sm:gap-2 shrink-0">
         <button
           type="button"
           onClick={onOpenJournal}
           title={t.journal}
           aria-label={t.journal}
-          className="glass-pill h-9 px-3 rounded-full flex items-center gap-1.5 text-xs font-semibold cursor-pointer hover:opacity-90 transition"
+          className="glass-pill h-8 sm:h-9 px-2.5 sm:px-3 rounded-full flex items-center gap-1 text-xs font-semibold cursor-pointer hover:opacity-90 transition"
         >
-          <BookOpen className="w-4 h-4" style={{ color: "var(--accent)" }} />
+          <BookOpen className="w-3.5 h-3.5 sm:w-4 sm:h-4" style={{ color: "var(--accent)" }} />
           <span>
             {unlockedCount}/{totalCats}
           </span>
@@ -74,7 +74,7 @@ export function TopBar({
           onClick={onToggleMoonlit}
           title={moonlit ? t.daylight : t.moonlight}
           aria-label={moonlit ? t.daylight : t.moonlight}
-          className="glass-pill w-9 h-9 rounded-full flex items-center justify-center cursor-pointer hover:opacity-90 transition"
+          className="glass-pill w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center cursor-pointer hover:opacity-90 transition"
         >
           {moonlit ? (
             <Sun className="w-4 h-4 text-amber-300" />
@@ -88,7 +88,7 @@ export function TopBar({
           onClick={onOpenRooms}
           title={t.changeRoom}
           aria-label={t.changeRoom}
-          className="glass-pill w-9 h-9 rounded-full flex items-center justify-center cursor-pointer hover:opacity-90 transition"
+          className="glass-pill w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center cursor-pointer hover:opacity-90 transition"
         >
           <ImageIcon className="w-4 h-4" />
         </button>
@@ -98,7 +98,7 @@ export function TopBar({
           onClick={onOpenPostcard}
           title={t.postcard}
           aria-label={t.postcard}
-          className="glass-pill w-9 h-9 rounded-full flex items-center justify-center cursor-pointer hover:opacity-90 transition"
+          className="glass-pill w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center cursor-pointer hover:opacity-90 transition"
         >
           <Camera className="w-4 h-4" />
         </button>
@@ -107,10 +107,10 @@ export function TopBar({
           type="button"
           onClick={onToggleLocale}
           title="Switch Language"
-          className="glass-pill h-9 px-2.5 rounded-full flex items-center gap-1 text-xs font-medium cursor-pointer hover:opacity-90 transition"
+          className="glass-pill h-8 sm:h-9 px-2 sm:px-2.5 rounded-full flex items-center gap-1 text-xs font-medium cursor-pointer hover:opacity-90 transition"
         >
           <Globe className="w-3.5 h-3.5" />
-          <span>{locale === "zh" ? "中文" : "EN"}</span>
+          <span className="hidden xs:inline sm:inline">{locale === "zh" ? "中文" : "EN"}</span>
         </button>
       </div>
     </header>
