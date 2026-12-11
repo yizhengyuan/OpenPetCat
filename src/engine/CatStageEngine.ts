@@ -131,16 +131,18 @@ export class CatStageEngine {
     ]);
   }
 
-  /** Warm up secondary cats & alternate hand sprites quietly in the background after first paint */
-  prefetchSecondary(cats: CatPack[], altHands: Array<{ style: HandStyleId; open: string; grip: string }>) {
-    if (this.disposed) return;
+  /** Warm up secondary cats & alternate hand sprites gently one-by-one after first paint */
+  async prefetchSecondary(cats: CatPack[], altHands: Array<{ style: HandStyleId; open: string; grip: string }>) {
     for (const h of altHands) {
+      if (this.disposed) return;
       this.handRenderer.prefetch(h.open, h.grip, h.style);
     }
     for (const c of cats) {
+      if (this.disposed) return;
       if (c.id === this.cat?.id) continue;
-      void this.loadImage(c.bodyUrl).catch(() => {});
-      void this.loadImage(c.tailUrl).catch(() => {});
+      await this.loadImage(c.bodyUrl).catch(() => {});
+      if (this.disposed) return;
+      await this.loadImage(c.tailUrl).catch(() => {});
     }
   }
 
@@ -157,7 +159,7 @@ export class CatStageEngine {
     if (cached) return Promise.resolve(cached);
     return new Promise((resolve, reject) => {
       const img = new Image();
-      img.crossOrigin = "anonymous";
+      if (/^https?:\/\//i.test(url)) img.crossOrigin = "anonymous";
       img.decoding = "async";
       img.onload = () => {
         this.imageCache.set(url, img);

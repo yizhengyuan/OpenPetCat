@@ -38,7 +38,7 @@ export class HandRenderer {
   private fetchImg(url: string): Promise<HTMLImageElement> {
     return new Promise<HTMLImageElement>((resolve, reject) => {
       const img = new Image();
-      img.crossOrigin = "anonymous";
+      if (/^https?:\/\//i.test(url)) img.crossOrigin = "anonymous";
       img.decoding = "async";
       img.onload = () => resolve(img);
       img.onerror = reject;

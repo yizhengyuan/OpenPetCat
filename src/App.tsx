@@ -233,18 +233,13 @@ export function App() {
     void engine
       .init(initCat, initRoomUrl, handUrls.open, handUrls.grip, prefs.appearance.handStyle)
       .then(() => {
-        // Quietly warm up remaining cats & alternate hand in background for 0ms instant switching
+        // Wait briefly after first paint so secondary prefetch never competes with hero assets
         const altStyle = prefs.appearance.handStyle === "woman" ? "slim" : "woman";
-        const schedule =
-          typeof window !== "undefined" && "requestIdleCallback" in window
-            ? (cb: () => void) =>
-                (window as unknown as { requestIdleCallback: (fn: () => void, o?: { timeout: number }) => number }).requestIdleCallback(cb, { timeout: 1500 })
-            : (cb: () => void) => window.setTimeout(cb, 650);
-        schedule(() => {
-          engine.prefetchSecondary(CAT_PACKS, [
+        window.setTimeout(() => {
+          void engine.prefetchSecondary(CAT_PACKS, [
             { style: altStyle, ...HAND_STYLE_URLS[altStyle] },
           ]);
-        });
+        }, 900);
       });
 
     return () => {
